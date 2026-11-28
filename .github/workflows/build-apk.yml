@@ -38,6 +38,12 @@ jobs:
           from PIL import Image
           import os
           img = Image.open("icon-512.png").convert("RGBA")
+          # Slightly enlarge/crop the artwork so it appears less padded on Android launcher icons.
+          w, h = img.size
+          scale = 1.14
+          enlarged = img.resize((int(w*scale), int(h*scale)), Image.Resampling.LANCZOS)
+          left = (enlarged.width-w)//2; top = (enlarged.height-h)//2
+          img = enlarged.crop((left, top, left+w, top+h))
           sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
           for folder, size in sizes.items():
               path = f"app/src/main/res/{folder}"
@@ -139,17 +145,17 @@ jobs:
               private void configureVoice() {
                   if (tts == null) return;
                   try {
-                      tts.setLanguage(new Locale("id", "ID")); tts.setSpeechRate(0.92f); tts.setPitch(0.78f);
+                      tts.setLanguage(Locale.US); tts.setSpeechRate(0.92f); tts.setPitch(0.82f);
                       Set<Voice> voices = tts.getVoices();
                       if (voices != null) {
                           Voice preferred = null;
                           for (Voice v : voices) {
-                              if (v == null || !v.getLocale().getLanguage().equalsIgnoreCase("id")) continue;
+                              if (v == null || !v.getLocale().getLanguage().equalsIgnoreCase("en")) continue;
                               String name = v.getName().toLowerCase(Locale.ROOT);
                               if (name.contains("male") || name.contains("mascul") || name.contains("david") || name.contains("daniel") || name.contains("alex") || name.contains("fred") || name.contains("guy") || name.contains("john") || name.contains("andika") || name.contains("male")) {
                                   preferred = v; break;
                               }
-                              if (preferred == null && v.getLocale().getCountry().equalsIgnoreCase("ID")) preferred = v;
+                              if (preferred == null && v.getLocale().getCountry().equalsIgnoreCase("US")) preferred = v;
                           }
                           if (preferred != null) tts.setVoice(preferred);
                       }
