@@ -139,17 +139,17 @@ jobs:
               private void configureVoice() {
                   if (tts == null) return;
                   try {
-                      tts.setLanguage(Locale.US); tts.setSpeechRate(0.92f); tts.setPitch(0.82f);
+                      tts.setLanguage(new Locale("id", "ID")); tts.setSpeechRate(0.92f); tts.setPitch(0.78f);
                       Set<Voice> voices = tts.getVoices();
                       if (voices != null) {
                           Voice preferred = null;
                           for (Voice v : voices) {
-                              if (v == null || !v.getLocale().getLanguage().equalsIgnoreCase("en")) continue;
+                              if (v == null || !v.getLocale().getLanguage().equalsIgnoreCase("id")) continue;
                               String name = v.getName().toLowerCase(Locale.ROOT);
-                              if (name.contains("male") || name.contains("david") || name.contains("daniel") || name.contains("alex") || name.contains("fred") || name.contains("guy") || name.contains("john")) {
-                                  if (v.getLocale().getCountry().equalsIgnoreCase("US")) { preferred = v; break; }
-                                  if (preferred == null) preferred = v;
+                              if (name.contains("male") || name.contains("mascul") || name.contains("david") || name.contains("daniel") || name.contains("alex") || name.contains("fred") || name.contains("guy") || name.contains("john") || name.contains("andika") || name.contains("male")) {
+                                  preferred = v; break;
                               }
+                              if (preferred == null && v.getLocale().getCountry().equalsIgnoreCase("ID")) preferred = v;
                           }
                           if (preferred != null) tts.setVoice(preferred);
                       }
