@@ -47,26 +47,23 @@ function updateSoundButton(){let b=document.getElementById('soundToggle');if(b)b
 function speakText(text){
  if(!announcerOn)return;
  try{
+  // Prefer native Android Text-to-Speech bridge when running inside the APK.
+  if(window.AndroidTTS&&typeof window.AndroidTTS.speak==='function'){
+    window.AndroidTTS.speak(String(text));
+    return;
+  }
+  // Browser fallback for environments that support Web Speech.
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
   let synth=window.speechSynthesis;
   synth.cancel();
-  let u=new SpeechSynthesisUtterance(text);
-  u.lang='en-US';u.rate=0.9;u.pitch=0.78;u.volume=1;
-  let chooseVoice=()=>{
-   let voices=synth.getVoices()||[];
-   let english=voices.filter(v=>/^en(-|_)/i.test(v.lang));
-   let male=english.find(v=>/david|mark|daniel|james|alex|fred|guy|aaron|male/i.test(v.name));
-   if(male)u.voice=male;
-   synth.speak(u);
-  };
-  let voices=synth.getVoices();
-  if(voices&&voices.length)chooseVoice();
-  else {synth.onvoiceschanged=chooseVoice;chooseVoice();}
+  let u=new SpeechSynthesisUtterance(String(text));
+  u.lang='en-US';u.rate=0.92;u.pitch=0.82;u.volume=1;
+  synth.speak(u);
  }catch(e){}
 }
 function speakPoint(side){speakText(`Point, Team ${side}`)}
 function updateAnnouncerButton(){let b=document.getElementById('announcerToggle');if(b)b.textContent=announcerOn?'🎙 Announcer: ON':'🔇 Announcer: OFF'}
-function toggleAnnouncer(){announcerOn=!announcerOn;if(!announcerOn&&'speechSynthesis'in window)window.speechSynthesis.cancel();updateAnnouncerButton();persist()}
+function toggleAnnouncer(){announcerOn=!announcerOn;if(!announcerOn){try{if(window.AndroidTTS&&window.AndroidTTS.stop)window.AndroidTTS.stop();if('speechSynthesis'in window)window.speechSynthesis.cancel()}catch(e){}}updateAnnouncerButton();persist()}
 function announcePoint(side){
  if(!announcerOn)return;
  if(matchWinner){speakText(`Game, set, and match. Team ${side} wins!`);return;}
