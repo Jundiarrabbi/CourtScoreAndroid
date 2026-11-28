@@ -1,0 +1,11 @@
+{
+  "name": "Court Score",
+  "short_name": "Court Score",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101614",
+  "theme_color": "#101614",
+  "description": "Offline court scoring for pickleball and padel"
+}
