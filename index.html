@@ -260,11 +260,26 @@ label{font-size:12px;color:var(--muted)}
   <div class="small">Match history feature is coming soon.</div>
 </section>
 
+
+<!-- PLAYERS PAGE -->
+<section id="playersPage" class="panel page">
+  <div class="row"><button class="secondary" onclick="goHome()">← Home</button></div>
+  <h2>♟ Player Management</h2>
+  <div class="row"><input id="playerManageInput" class="field" placeholder="Add player name"><button onclick="addManagedPlayer()">＋ Add</button></div>
+  <input id="playerSearch" class="field" style="margin-top:10px" placeholder="Search players" oninput="renderPlayersPage()">
+  <div id="playersList" class="roster"></div>
+  <div class="small" id="playerCount" style="margin-top:12px"></div>
+</section>
+
 <!-- TOURNAMENT PAGE -->
 <section id="tournamentPage" class="panel page">
   <div class="row"><button class="secondary" onclick="goHome()">← Home</button></div>
   <h2>▦ Tournament</h2>
-  <div class="small">Tournament management is coming soon.</div>
+  <div id="tournamentSetup">
+    <p class="small">Create a doubles round-robin tournament using saved players.</p>
+    <div class="row"><button onclick="createTournament()">🎲 Generate tournament</button><button class="secondary" onclick="resetTournament()">Reset tournament</button></div>
+  </div>
+  <div id="tournamentContent"></div>
 </section>
 
 <footer class="sub" style="text-align:center;padding:15px">Court Score</footer>
@@ -294,7 +309,7 @@ function load(){
    soundOn=d.soundOn!==false;announcerOn=d.announcerOn!==false;
    streak=d.streak||streak;snapshots=d.snapshots||[];
    pbServerNo=d.pbServerNo||2;pbSide=d.pbSide||'right';pbMode=d.pbMode||'rally';
-   padelTie=!!d.padelTie;matchWinner=d.matchWinner||null;
+   padelTie=!!d.padelTie;matchWinner=d.matchWinner||null;tournamentData=d.tournamentData||null;
   }
  }catch(e){}
 }
@@ -325,7 +340,7 @@ function render(){
  document.getElementById('start').disabled=pairs.length<2;
 }
 function showOnly(id){
- ['home','setup','game','historyPage','tournamentPage'].forEach(x=>{
+ ['home','setup','game','historyPage','tournamentPage','playersPage'].forEach(x=>{
   let el=document.getElementById(x);if(el)el.style.display='none'
  });
  document.getElementById(id).style.display=id==='game'?'block':id==='home'?'flex':'block';
@@ -412,22 +427,4 @@ function finishSet(side){
  setsWon[side]++;
  history.unshift(`Set won by Side ${side} · ${setsWon.A}-${setsWon.B}`);
  scores={A:0,B:0};games={A:0,B:0};
- if(setsWon[side]>=Math.ceil(setFormat/2)){
-  matchWinner=side;history.unshift(`MATCH WON BY SIDE ${side}`);
-  server=null;serveSide=null;speakText(`Match won by Team ${side}.`)
- }else{server=side;serveSide='right';pbServerNo=1;pbSide='right'}
-}
-function point(side){
- if(matchWinner){alert(`Match finished. Side ${matchWinner} won.`);return}
- if(!server){alert('Choose the first server first.');return}
- saveSnapshot();pointSound(side);
- let other=side==='A'?'B':'A';
- const before={A:scores.A,B:scores.B};
- if(sport==='padel'||pbMode==='rally'){
-  scores[side]++; server=side; pbServerNo=1;
-  pbSide=(scores[side]%2===0)?'right':'left';serveSide=pbSide;
-  if(scores[side]>=target&&scores[side]-scores[other]>=2)finishSet(side,before);
- }else{
-  // Simplified traditional side-out scoring: only the serving side scores.
-  if(side===server){scores[side]++;
-   if(scores[side]>=target&&scores[side]-scores[other]>=2)finishSet(side,before)
+ if(setsWon[side]>=Math.c
