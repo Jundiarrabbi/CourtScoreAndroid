@@ -422,19 +422,12 @@ function point(side){
  if(!server){alert('Choose the first server first.');return}
  saveSnapshot();pointSound(side);
  let other=side==='A'?'B':'A';
-
+ const before={A:scores.A,B:scores.B};
  if(sport==='padel'||pbMode==='rally'){
-  scores[side]++;
-  server=side;pbServerNo=1;
-  serveSide=(scores[side]%2===0)?'right':'left';pbSide=serveSide;
-  if(scores[side]>=target&&scores[side]-scores[other]>=2){
-   finishSet(side)
-  }
+  scores[side]++; server=side; pbServerNo=1;
+  pbSide=(scores[side]%2===0)?'right':'left';serveSide=pbSide;
+  if(scores[side]>=target&&scores[side]-scores[other]>=2)finishSet(side,before);
  }else{
-  // Side-out scoring
-  if(side===server){
-   scores[side]++;
-   if(scores[side]>=target&&scores[side]-scores[other]>=2)finishSet(side);
-   else{pbSide=(scores[side]%2===0)?'right':'left';serveSide=pbSide}
-  }else{
-   if(pbSe
+  // Simplified traditional side-out scoring: only the serving side scores.
+  if(side===server){scores[side]++;
+   if(scores[side]>=target&&scores[side]-scores[other]>=2)finishSet(side,before)
