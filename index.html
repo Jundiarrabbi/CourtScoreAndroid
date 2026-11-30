@@ -122,6 +122,43 @@ label{font-size:12px;color:var(--muted)}
   #game .score{font-size:36px;margin:2px 0}
   #game .scorebuttons button{padding:8px}
 }
+
+/* UI polish: responsive navigation cards, readable controls, safe-area and touch sizing */
+:root{--bg:#0b100e;--panel:#151d19;--panel2:#202c25;--line:#2e4035;--green:#c5f36b;--muted:#9eaaa2}
+body{background:radial-gradient(ellipse at 50% -15%,#1b2b22 0%,var(--bg) 55%);padding:clamp(10px,2vw,24px);padding-bottom:max(18px,env(safe-area-inset-bottom));}
+.wrap{max-width:1120px}
+.panel{box-shadow:0 10px 30px rgba(0,0,0,.16);}
+button{min-height:44px;transition:background .16s ease,border .16s ease,transform .12s ease}
+button.secondary:hover,.home-btn:hover{border-color:#65856d;background:#29372e}
+.field{min-height:44px}
+.home-menu{gap:14px}
+.home-btn{min-height:128px;display:flex;flex-direction:column;justify-content:center;gap:5px;transition:transform .15s ease,border-color .15s ease}
+.home-btn:hover{transform:translateY(-2px)}
+.home-btn.primary{min-height:160px;background:linear-gradient(135deg,#c5f36b,#a8db53);box-shadow:0 12px 32px rgba(170,220,85,.12)}
+.home-btn strong{font-size:clamp(17px,2.4vw,21px)}
+.home-title{line-height:1.05}
+.scores{gap:clamp(8px,2vw,16px)}
+.side{box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+#sideA{background:linear-gradient(145deg,#20415a,#18344a)}
+#sideB{background:linear-gradient(145deg,#205642,#164433)}
+.scorebuttons button{min-height:56px;font-size:clamp(19px,4vw,28px)}
+.history div{line-height:1.45}
+#historyPage .panel,#tournamentContent .panel,#settingsPage .panel{box-shadow:none}
+#playersList .chip{margin-bottom:3px}
+summary{padding:8px 0}
+input[type=file]{padding:8px}
+table th,table td{padding:10px 8px;border-bottom:1px solid var(--line)}
+table th{color:var(--muted);font-size:12px}
+@media(max-width:650px){
+ .home-menu{gap:10px}.home-btn{min-height:108px;padding:16px}.home-btn.primary{min-height:132px}
+ .panel{border-radius:16px}.scores{grid-template-columns:1fr 1fr}
+ .side{border-radius:14px;overflow-wrap:anywhere}
+ .score{font-size:clamp(40px,12vw,64px)}
+ .row>*{min-width:0}
+}
+@media(max-width:380px){.home-menu{grid-template-columns:1fr}.home-btn.primary{grid-column:auto}.row{gap:6px}.scorebuttons button{padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){button,.home-btn{transition:none}}
+
 </style>
 </head>
 <body>
@@ -135,6 +172,12 @@ label{font-size:12px;color:var(--muted)}
       <div class="sub">SPORTS SCOREBOARD</div>
     </div>
   </div>
+
+  <div id="homeStats" class="panel" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;padding:14px;margin:0">
+    <div><strong id="statPlayers" style="font-size:22px">0</strong><div class="small">Players</div></div>
+    <div><strong id="statMatches" style="font-size:22px">0</strong><div class="small">Matches</div></div>
+    <div><strong id="statTournament" style="font-size:22px">0</strong><div class="small">Fixtures</div></div>
+  </div>
   <div class="home-menu">
     <button class="home-btn primary" onclick="openSetup()">
       <strong>▶ Quick Match</strong><small>Start a new game</small>
@@ -147,6 +190,9 @@ label{font-size:12px;color:var(--muted)}
     </button>
     <button class="home-btn" onclick="openTournament()">
       <strong>▦ Tournament</strong><small>Organize matches</small>
+    </button>
+    <button class="home-btn" onclick="openSettings()">
+      <strong>⚙ Settings & Backup</strong><small>Data backup and restore</small>
     </button>
   </div>
   <div class="home-footer">PICKLEBALL · PADEL</div>
@@ -282,6 +328,17 @@ label{font-size:12px;color:var(--muted)}
   <div id="tournamentContent"></div>
 </section>
 
+<!-- SETTINGS -->
+<section id="settingsPage" class="panel page">
+  <div class="row"><button class="secondary" onclick="goHome()">← Home</button></div>
+  <h2>⚙ Settings & Backup</h2>
+  <p class="small">Export your players, match history, tournament and current app data to a backup file.</p>
+  <button style="width:100%;margin:10px 0" onclick="exportBackup()">⬇ Export backup (JSON)</button>
+  <div class="panel"><h3>RESTORE BACKUP</h3><p class="small">Import a Court Score backup. Current data will be replaced.</p><input type="file" id="backupFile" accept="application/json,.json" class="field"><button class="secondary" style="width:100%;margin-top:10px" onclick="importBackup()">Restore backup</button></div>
+  <div class="panel"><h3>DATA MANAGEMENT</h3><button class="secondary" style="width:100%;margin-top:8px" onclick="resetAllData()">Delete all app data</button><p class="small">This removes saved players, history, tournament and settings from this device.</p></div>
+  <div class="small">Court Score · Local data stored on this device</div>
+</section>
+
 <footer class="sub" style="text-align:center;padding:15px">Court Score</footer>
 </div>
 
@@ -296,8 +353,9 @@ let pbMode='rally',padelTie=false,matchWinner=null;
 function persist(){
  try{localStorage.setItem('courtscore_v3',JSON.stringify({
  players,pairs,scores,setsWon,games,setFormat,server,serveSide,history,
- sport,target,soundOn,announcerOn,streak,snapshots,pbServerNo,pbSide,pbMode,padelTie,matchWinner
+ sport,target,soundOn,announcerOn,streak,snapshots,pbServerNo,pbSide,pbMode,padelTie,matchWinner,tournamentData
  }))}catch(e){}
+ renderHomeStats();
 }
 function load(){
  try{
@@ -340,7 +398,7 @@ function render(){
  document.getElementById('start').disabled=pairs.length<2;
 }
 function showOnly(id){
- ['home','setup','game','historyPage','tournamentPage','playersPage'].forEach(x=>{
+ ['home','setup','game','historyPage','tournamentPage','playersPage','settingsPage'].forEach(x=>{
   let el=document.getElementById(x);if(el)el.style.display='none'
  });
  document.getElementById(id).style.display=id==='game'?'block':id==='home'?'flex':'block';
@@ -350,7 +408,7 @@ function openSetup(){showOnly('setup');render()}
 function openPlayers(){showOnly('setup');render();document.getElementById('newPlayer').focus()}
 function openHistory(){showOnly('historyPage')}
 function openTournament(){showOnly('tournamentPage')}
-function goHome(){showOnly('home')}
+function goHome(){showOnly('home');renderHomeStats()}
 function startGame(){
  if(pairs.length<2)return;
  started=true;sport=document.getElementById('sport').value;
@@ -427,4 +485,108 @@ function finishSet(side){
  setsWon[side]++;
  history.unshift(`Set won by Side ${side} · ${setsWon.A}-${setsWon.B}`);
  scores={A:0,B:0};games={A:0,B:0};
- if(setsWon[side]>=Math.c
+ if(setsWon[side]>=Math.ceil(setFormat/2)){
+  matchWinner=side;history.unshift(`MATCH WON BY SIDE ${side}`);
+  server=null;serveSide=null;speakText(`Match won by Team ${side}.`)
+ }else{server=side;serveSide='right';pbServerNo=1;pbSide='right'}
+}
+function point(side){
+ if(matchWinner){alert(`Match finished. Side ${matchWinner} won.`);return}
+ if(!server){alert('Choose the first server first.');return}
+ saveSnapshot();pointSound(side);
+ let other=side==='A'?'B':'A';
+ const before={A:scores.A,B:scores.B};
+ if(sport==='padel'||pbMode==='rally'){
+  scores[side]++; server=side; pbServerNo=1;
+  pbSide=(scores[side]%2===0)?'right':'left';serveSide=pbSide;
+  if(scores[side]>=target&&scores[side]-scores[other]>=2)finishSet(side,before);
+ }else{
+  // Simplified traditional side-out scoring: only the serving side scores.
+  if(side===server){scores[side]++;
+   if(scores[side]>=target&&scores[side]-scores[other]>=2)finishSet(side,before);
+   else {pbServerNo=pbServerNo===1?2:1;pbSide=(scores[side]%2===0)?'right':'left';serveSide=pbSide;}
+  }else{
+   server=side;pbServerNo=1;pbSide='right';serveSide='right';
+  }
+ }
+ history.unshift(`${side==='A'?'Team A':'Team B'} point · ${scores.A}-${scores.B}`);
+ announcePoint(side);renderGame();persist();
+}
+function finishSet(side, finalPoints){
+ setsWon[side]++;const setNo=setsWon.A+setsWon.B;
+ const setResult=`Set ${setNo}: ${finalPoints.A}-${finalPoints.B}`;
+ history.unshift(`${setResult} · won by Side ${side}`);
+ scores={A:0,B:0};games={A:0,B:0};
+ if(setsWon[side]>=Math.ceil(setFormat/2)){
+  matchWinner=side;history.unshift(`MATCH WON BY SIDE ${side}`);server=null;serveSide=null;
+  speakText(`Match won by Team ${side}.`);saveMatchResult(side);
+ }else{server=side;serveSide='right';pbServerNo=1;pbSide='right'}
+}
+function saveMatchResult(side){
+ try{
+  let records=JSON.parse(localStorage.getItem('courtscore_history')||'[]');
+  records.unshift({date:new Date().toISOString(),sport,teamA:pairs[0]?.join(' / ')||'Team A',teamB:pairs[1]?.join(' / ')||'Team B',winner:side,setsA:setsWon.A,setsB:setsWon.B,target,format:setFormat,log:[...history]});
+  localStorage.setItem('courtscore_history',JSON.stringify(records.slice(0,100)));
+ }catch(e){}
+}
+function undo(){if(!restoreSnapshot()){alert('Nothing to undo.');return}renderGame();persist()}
+function resetGame(){if(!confirm('Reset this match score?'))return;scores={A:0,B:0};setsWon={A:0,B:0};games={A:0,B:0};snapshots=[];history=[];server=null;serveSide=null;pbServerNo=2;pbSide='right';matchWinner=null;renderGame();persist()}
+function renderGame(){
+ document.getElementById('scoreA').textContent=scores.A;document.getElementById('scoreB').textContent=scores.B;
+ document.getElementById('teamA').textContent=pairs[0]?.join(' / ')||'Team A';document.getElementById('teamB').textContent=pairs[1]?.join(' / ')||'Team B';
+ document.getElementById('courtA').textContent=pairs[0]?.join(' / ')||'SIDE A';document.getElementById('courtB').textContent=pairs[1]?.join(' / ')||'SIDE B';
+ document.getElementById('sideA').classList.toggle('active',server==='A');document.getElementById('sideB').classList.toggle('active',server==='B');
+ document.getElementById('setScore').textContent=`SETS · ${setsWon.A} - ${setsWon.B}`;
+ document.getElementById('gamesScore').textContent=sport==='padel'?`PADEL · ${target} POINTS · WIN BY 2`:`${pbMode==='rally'?'RALLY':'SIDE-OUT'} · ${target} POINTS · WIN BY 2`;
+ document.getElementById('serveStatus').textContent=matchWinner?`MATCH WON BY SIDE ${matchWinner}`:server?`Serving / active: Side ${server} · ${pbSide} side`:'Choose first server';
+ document.getElementById('serveChoice').style.display=server?'none':'flex';
+ document.getElementById('history').innerHTML=history.length?history.map(x=>`<div>${esc(x)}</div>`).join(''):'No points yet.';
+ updateSoundButton();updateAnnouncerButton();
+}
+function renderSavedHistory(){
+ const records=JSON.parse(localStorage.getItem('courtscore_history')||'[]');
+ const el=document.getElementById('historyPage');
+ el.innerHTML=`<div class="row"><button class="secondary" onclick="goHome()">← Home</button></div><h2>◷ Match History</h2>`+
+ (records.length?records.map((r,i)=>{
+   const winningTeam=r.winner==='A'?r.teamA:r.teamB;
+   const log=(r.log||[]).map(x=>`<div>${esc(x)}</div>`).join('')||'<div class="small">No match timeline saved.</div>';
+   return `<div class="panel"><strong>${esc(r.teamA)} vs ${esc(r.teamB)}</strong><div style="margin-top:6px">${esc(String(r.sport||'').toUpperCase())} · ${new Date(r.date).toLocaleString()}</div><div style="margin:8px 0;font-weight:800">Sets: ${r.setsA}-${r.setsB}</div><div>Winner: ${esc(winningTeam)}</div><details style="margin-top:12px"><summary style="cursor:pointer;color:var(--green);font-weight:700">View match timeline</summary><div class="history" style="margin-top:8px">${log}</div></details><button class="secondary" style="margin-top:10px;width:100%" onclick="deleteMatchRecord(${i})">Delete match</button></div>`
+ }).join(''):'<div class="small">No saved matches yet.</div>')+
+ (records.length?`<button class="secondary" onclick="clearHistory()">Clear all history</button>`:'');
+}
+function deleteMatchRecord(index){if(!confirm('Delete this match record?'))return;let records=JSON.parse(localStorage.getItem('courtscore_history')||'[]');records.splice(index,1);localStorage.setItem('courtscore_history',JSON.stringify(records));renderSavedHistory()}
+function clearHistory(){if(!confirm('Delete all saved match records?'))return;localStorage.removeItem('courtscore_history');renderSavedHistory()}
+function openHistory(){showOnly('historyPage');renderSavedHistory()}
+
+// Extended Player and Tournament management
+let tournamentData=null;
+function openPlayers(){showOnly('playersPage');renderPlayersPage()}
+function addManagedPlayer(){const inp=document.getElementById('playerManageInput');const n=inp.value.trim();if(!n)return;if(players.some(x=>x.toLowerCase()===n.toLowerCase())){alert('Player already exists');return;}players.push(n);pairs=[];inp.value='';render();renderPlayersPage();persist();}
+function renderPlayersPage(){const q=(document.getElementById('playerSearch')?.value||'').toLowerCase();const list=document.getElementById('playersList');if(!list)return;const filtered=players.filter(x=>x.toLowerCase().includes(q));list.innerHTML=filtered.map((name)=>{const idx=players.indexOf(name);return `<div class="chip"><span>${esc(name)}</span><button title="Rename" onclick="renamePlayer(${idx})">✎</button><button title="Delete" onclick="deleteManagedPlayer(${idx})">×</button></div>`}).join('');document.getElementById('playerCount').textContent=`${players.length} saved player${players.length===1?'':'s'}`;}
+function renamePlayer(i){const old=players[i];const n=prompt('Rename player:',old);if(!n||!n.trim()||n.trim()===old)return;if(players.some((x,j)=>j!==i&&x.toLowerCase()===n.trim().toLowerCase())){alert('Name already exists');return;}players[i]=n.trim();pairs=[];render();renderPlayersPage();persist();}
+function deleteManagedPlayer(i){const n=players[i];if(!confirm(`Remove ${n} from player list?`))return;players.splice(i,1);pairs=[];render();renderPlayersPage();persist();}
+function openTournament(){showOnly('tournamentPage');renderTournament();}
+function renderTournament(){const c=document.getElementById('tournamentContent');if(!c)return;if(!tournamentData){c.innerHTML='<div class="small" style="margin-top:12px">No tournament created yet.</div>';return;}const t=tournamentData;let standings=t.teams.map(team=>({name:team,played:0,w:0,l:0,pts:0}));t.matches.forEach(m=>{if(m.done){let a=standings.find(x=>x.name===m.a),b=standings.find(x=>x.name===m.b);a.played++;b.played++;if(m.scoreA>m.scoreB){a.w++;b.l++;a.pts+=3;}else if(m.scoreB>m.scoreA){b.w++;a.l++;b.pts+=3;}else{a.pts++;b.pts++;}}});standings.sort((a,b)=>b.pts-b.pts||b.w-a.w);const rows=standings.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.played}</td><td>${x.w}</td><td>${x.l}</td><td>${x.pts}</td></tr>`).join('');const matches=t.matches.map((m,i)=>`<div class="panel"><strong>Match ${i+1}</strong><div style="margin:8px 0">${esc(m.a)} vs ${esc(m.b)}</div>${m.done?`<div style="font-weight:800">${m.scoreA} - ${m.scoreB}</div><button class="secondary" style="margin-top:8px" onclick="editTournamentScore(${i})">Edit result</button>`:`<div class="row"><input class="field" type="number" min="0" id="tsA${i}" placeholder="${esc(m.a)} score"><input class="field" type="number" min="0" id="tsB${i}" placeholder="${esc(m.b)} score"></div><button style="width:100%;margin-top:8px" onclick="saveTournamentScore(${i})">Save result</button>`}</div>`).join('');c.innerHTML=`<div class="panel"><h3>STANDINGS</h3><div class="small" style="margin-bottom:10px">Completed ${t.matches.filter(m=>m.done).length} of ${t.matches.length} matches</div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div></div><h3 style="margin:15px 0">MATCH FIXTURES</h3>${matches}`;}
+function createTournament(){if(players.length<4||players.length%2){alert('Tournament needs at least 4 saved players and an even number.');return;}const shuffled=shuffle([...players]);const teams=[];for(let i=0;i<shuffled.length;i+=2)teams.push(shuffled[i]+' / '+shuffled[i+1]);const matches=[];for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++)matches.push({a:teams[i],b:teams[j],done:false,scoreA:null,scoreB:null});tournamentData={teams,matches};persist();renderTournament();}
+function saveTournamentScore(i){const a=document.getElementById('tsA'+i),b=document.getElementById('tsB'+i);if(a.value===''||b.value===''||Number(a.value)===Number(b.value)){alert('Enter both scores. Match results cannot be tied.');return;}const m=tournamentData.matches[i];m.scoreA=Number(a.value);m.scoreB=Number(b.value);m.done=true;persist();renderTournament();}
+function editTournamentScore(i){const m=tournamentData.matches[i];m.done=false;m.scoreA=null;m.scoreB=null;persist();renderTournament();}
+function resetTournament(){if(!confirm('Reset tournament data?'))return;tournamentData=null;persist();renderTournament();}
+
+
+function openSettings(){showOnly('settingsPage')}
+function exportBackup(){
+ const backup={app:'Court Score',version:1,exportedAt:new Date().toISOString(),players,pairs,scores,setsWon,games,setFormat,server,serveSide,history,sport,target,soundOn,announcerOn,streak,snapshots,pbServerNo,pbSide,pbMode,padelTie,matchWinner,tournamentData,matchRecords:JSON.parse(localStorage.getItem('courtscore_history')||'[]')};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='courtscore-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);
+}
+function importBackup(){
+ const f=document.getElementById('backupFile').files[0];if(!f){alert('Choose a backup file first.');return;}
+ const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!d||d.app!=='Court Score'||!Array.isArray(d.players)){alert('Invalid Court Score backup.');return;}if(!confirm('Restore this backup? Existing data will be replaced.'))return;players=d.players||[];pairs=d.pairs||[];scores=d.scores||{A:0,B:0};setsWon=d.setsWon||{A:0,B:0};games=d.games||{A:0,B:0};setFormat=d.setFormat||3;server=d.server||null;serveSide=d.serveSide||null;history=d.history||[];sport=d.sport||'pickleball';target=d.target||11;soundOn=d.soundOn!==false;announcerOn=d.announcerOn!==false;streak=d.streak||{A:0,B:0};snapshots=d.snapshots||[];pbServerNo=d.pbServerNo||2;pbSide=d.pbSide||'right';pbMode=d.pbMode||'rally';padelTie=!!d.padelTie;matchWinner=d.matchWinner||null;tournamentData=d.tournamentData||null;localStorage.setItem('courtscore_history',JSON.stringify(d.matchRecords||[]));persist();render();alert('Backup restored.');goHome();}catch(e){alert('Unable to read backup file.');}};reader.readAsText(f);
+}
+function resetAllData(){if(!confirm('Delete ALL Court Score data from this device? This cannot be undone.'))return;localStorage.removeItem('courtscore_v3');localStorage.removeItem('courtscore_history');players=[];pairs=[];scores={A:0,B:0};setsWon={A:0,B:0};games={A:0,B:0};history=[];snapshots=[];tournamentData=null;matchWinner=null;render();goHome();alert('All app data deleted.');}
+
+function renderHomeStats(){try{document.getElementById('statPlayers').textContent=players.length;document.getElementById('statMatches').textContent=JSON.parse(localStorage.getItem('courtscore_history')||'[]').length;document.getElementById('statTournament').textContent=tournamentData?.matches?.length||0;}catch(e){}}
+function init(){load();render();renderHomeStats();updateSoundButton();updateAnnouncerButton();}
+init();
+</script>
+</body>
+</html>
